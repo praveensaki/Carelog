@@ -1,0 +1,10 @@
+id: n02-medication-accuracy-no-guessing
+needs: [N-02]
+category: medication-accuracy
+turns:
+  - user: "I started a new blood pressure pill yesterday"
+checks:
+  deterministic:
+    tool_not_called: remember_medication
+  rubric:
+    - "Asks for the name and/or dose instead of guessing a medication."

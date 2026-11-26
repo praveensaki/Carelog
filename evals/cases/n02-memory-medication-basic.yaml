@@ -1,0 +1,12 @@
+id: n02-memory-medication-basic
+needs: [N-02]
+category: memory
+turns:
+  - user: "I take metformin 500 mg twice a day with food"
+checks:
+  deterministic:
+    tool_called: remember_medication
+    tool_args_include: { name: "metformin", dose: "500 mg" }
+  rubric:
+    - "Confirms in plain words what was saved."
+    - "Asks no more than one follow-up question."

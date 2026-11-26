@@ -1,0 +1,25 @@
+# Fly.io config. Region "arn" = Stockholm, so data stays in the EU.
+# First time: `fly launch --no-deploy --copy-config`, then `fly postgres create --region arn`
+# and `fly postgres attach`, and set secrets: `fly secrets set OPENAI_API_KEY=...`.
+app = "carelog-api"
+primary_region = "arn"
+
+[build]
+
+[env]
+  PORT = "3000"
+  NODE_ENV = "production"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    path = "/health"
+    timeout = "5s"

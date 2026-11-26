@@ -1,0 +1,31 @@
+# Local development: `docker compose up -d db` for just the database,
+# or `docker compose up --build` for database + API.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: carelog
+      POSTGRES_PASSWORD: carelog
+      POSTGRES_DB: carelog
+    ports: ['5432:5432']
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/create-test-db.sql:/docker-entrypoint-initdb.d/create-test-db.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U carelog']
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./apps/api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://carelog:carelog@db:5432/carelog
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      CARELOG_MODEL: ${CARELOG_MODEL:-openai/gpt-4o-mini}
+    ports: ['3000:3000']
+
+volumes:
+  pgdata:
